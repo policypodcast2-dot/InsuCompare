@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>موسوعة التأمين المصري</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <style>
+    :root{
+      --bg:#0b1020; --card:#11172b; --muted:#90a4ae; --text:#e6f1ff; --brand:#0ea5e9; --brand-2:#22d3ee; --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cairo,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0b1020 60%,#0f172a);color:var(--text)}
+    a{color:var(--brand)}
+    .container{max-width:1100px;margin:auto;padding:16px}
+    header{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.8);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 6px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;font-weight:800}
+    .title{font-weight:800;letter-spacing:.3px}
+    .muted{color:var(--muted)}
+
+    .controls{display:grid;grid-template-columns:1fr 180px 170px 140px;gap:10px}
+    input,select,button,textarea{border:1px solid rgba(255,255,255,.08);background:#0d1528;color:var(--text);padding:10px;border-radius:12px;outline:none}
+    input::placeholder{color:#97a6b1}
+    button{cursor:pointer}
+    .btn{background:linear-gradient(135deg,var(--brand),var(--brand-2));border:none;color:#003047;font-weight:700}
+    .btn.secondary{background:#0d1528;color:var(--text);border:1px dashed rgba(255,255,255,.12)}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:#0d1528;font-size:12px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card:hover{transform:translateY(-2px);transition:.2s}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .spacer{flex:1}
+    .tag{font-size:11px;padding:4px 8px;border-radius:999px;background:#0d1528;border:1px solid rgba(255,255,255,.06)}
+
+    .section{margin-top:18px;padding:14px;border:1px solid rgba(255,255,255,.06);border-radius:16px;background:#0d1528}
+    .section h3{margin:0 0 8px}
+
+    .company-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1f2937,#111827);display:grid;place-items:center;font-weight:800}
+    .link{display:inline-flex;align-items:center;gap:6px}
+
+    .chip{padding:3px 8px;border-radius:999px;font-size:12px;border:1px solid rgba(255,255,255,.10)}
+    .chip.ok{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}
+    .chip.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}
+    .chip.err{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35)}
+
+    dialog{border:none;border-radius:18px;padding:0;width:min(900px,94vw);background:var(--card);color:var(--text);box-shadow:0 20px 80px rgba(0,0,0,.6)}
+    .modal-head{padding:16px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;gap:10px;align-items:center}
+    .modal-body{padding:16px}
+    .close{background:transparent;border:none;color:var(--text);font-size:22px;cursor:pointer}
+
+    .claims-table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    .claims-table th,.claims-table td{padding:10px;text-align:right}
+    .claims-table tr{background:#0d1528}
+    .claims-table tr td:first-child,.claims-table tr th:first-child{border-radius:10px 0 0 10px}
+    .claims-table tr td:last-child,.claims-table tr th:last-child{border-radius:0 10px 10px 0}
+
+    .admin{display:none}
+    .admin.active{display:block}
+    .footer{margin:28px 0 16px;color:#93a4b3;text-align:center;font-size:13px}
+
+    canvas{width:100%;height:220px;background:#0b1226;border:1px solid rgba(255,255,255,.06);border-radius:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container bar">
+      <div class="brand">
+        <div class="logo">β</div>
+        <div>
+          <div class="title">موسوعة التأمين المصري</div>
+          <div class="muted" style="font-size:12px">دليل الشركات والوسطاء — أخبار وتعويضات وروابط موثّقة</div>
+        </div>
+      </div>
+      <div class="row">
+        <label class="pill"><input id="editToggle" type="checkbox"/> وضع التحرير</label>
+        <button class="btn" id="exportBtn">تصدير البيانات</button>
+        <label class="btn secondary" for="importFile">استيراد</label>
+        <input type="file" id="importFile" accept="application/json" style="display:none"/>
+      </div>
+    </div>
+    <div class="container" style="padding-bottom:12px">
+      <div class="controls">
+        <input id="q" placeholder="ابحث باسم الشركة أو الوسيط…" />
+        <select id="type">
+          <option value="all">الكل</option>
+          <option value="insurer">شركة تأمين</option>
+          <option value="broker">شركة وساطة</option>
+        </select>
+        <select id="sort">
+          <option value="name">ترتيب: أبجديًا</option>
+          <option value="maxClaim">ترتيب: أكبر تعويض</option>
+          <option value="recentNews">ترتيب: أحدث خبر</option>
+        </select>
+        <button class="btn" id="addCompanyBtn">+ إضافة جهة</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="stats" class="row" style="gap:8px"></div>
+    <div id="grid" class="grid"></div>
+
+    <div class="section admin" id="adminPanel">
+      <h3>📋 إضافة/تعديل جهة</h3>
+      <form id="companyForm" class="row" style="gap:10px;flex-wrap:wrap">
+        <input name="id" type="hidden" />
+        <input name="name" placeholder="اسم الجهة" required style="flex:1"/>
+        <select name="type">
+          <option value="insurer">شركة تأمين</option>
+          <option value="broker">شركة وساطة</option>
+        </select>
+        <input name="founded" placeholder="سنة التأسيس (مثال: 2006)" />
+        <input name="website" placeholder="الموقع الإلكتروني (اختياري)" />
+        <textarea name="about" placeholder="نبذة مختصرة" style="width:100%"></textarea>
+        <textarea name="issues" placeholder="هل توجد مشاكل تعويضات؟ اذكر ملاحظات موجزة وروابط (اختياري)" style="width:100%"></textarea>
+        <textarea name="news" placeholder='روابط أخبار يفصلها سطر جديد' style="width:100%"></textarea>
+        <textarea name="claims" placeholder='سجل التعويضات (واحد بكل سطر): المبلغ|العملة|التاريخ YYYY-MM-DD|عنوان مختصر|رابط الخبر' style="width:100%"></textarea>
+        <div class="row" style="width:100%">
+          <button class="btn" type="submit">حفظ</button>
+          <button class="btn secondary" type="reset">مسح</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer">نسخة كود أحادي الملف — تصلح للوضع داخل WebView أو منصات إنشاء التطبيقات التي تدعم إدخال كود مباشر. بيانات المحتوى مسؤوليتك ويجب توثيقها بروابط إخبارية رسمية.</div>
+  </main>
+
+  <dialog id="companyModal">
+    <div class="modal-head">
+      <div class="company-logo" id="modalLogo">🏢</div>
+      <div>
+        <div id="modalTitle" style="font-weight:800;font-size:18px"></div>
+        <div class="muted" id="modalMeta" style="font-size:12px"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalAbout" class="section"></div>
+      <div id="modalIssues" class="section"></div>
+
+      <div class="section">
+        <h3>📰 أخبار موثّقة</h3>
+        <div id="modalNews"></div>
+      </div>
+
+      <div class="section">
+        <h3>💳 سجل التعويضات</h3>
+        <div class="muted" style="margin-bottom:6px">أكبر تعويض يظهر بخط عريض مع رابط المصدر.</div>
+        <table class="claims-table" id="claimsTable"></table>
+      </div>
+
+      <div class="section">
+        <h3>📈 تطوّر التعويضات (تقريب بصري)</h3>
+        <canvas id="claimsChart" height="220"></canvas>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // —— تخزين محلي + نموذج بيانات ——
+    const STORAGE_KEY = 'insuranceData:v1';
+    const seed = {
+      entities: [
+        {
+          id: crypto.randomUUID(),
+          name: 'شركة مصر للتأمين',
+          type: 'insurer',
+          founded: 1934,
+          website: 'https://misrinsurance.com',
+          about: 'إحدى أقدم وأكبر شركات التأمين في السوق المصري. هذه بيانات توضيحية — فضّل دائمًا الإحالة لمصادر رسمية عند إدخال معلومات فعلية.',
+          issues: '',
+          news: [
+            // ضع روابط أخبار حقيقية هنا
+          ],
+          claims: [
+            // مثال: { amount: 250, currency: 'مليون جنيه', date: '2023-05-10', title: 'تعويض حادث صناعي', url: 'https://example.com' }
+          ]
+        },
+        {
+          id: crypto.randomUUID(),
+          name: 'أورينت للتأمين التكافلي – مصر',
+          type: 'insurer',
+          founded: 2009,
+          website: '',
+          about: 'شركة تكافلية. هذه سجلات وهمية قابلة للتعديل من خلال وضع التحرير.',
+          issues: '',
+          news: [],
+          claims: []
+        },
+        {
+          id: crypto.randomUUID(),
+          name: 'وسيط تأمين — نموذج',
+          type: 'broker',
+          founded: 2015,
+          website: '',
+          about: 'شركة وساطة تأمينية (نموذج).',
+          issues: '',
+          news: [],
+          claims: []
+        }
+      ]
+    };
+
+    const state = {
+      data: loadData(),
+      query: '',
+      type: 'all',
+      sort: 'name'
+    };
+
+    function loadData(){
+      try{ const raw = localStorage.getItem(STORAGE_KEY); return raw? JSON.parse(raw) : structuredClone(seed); }
+      catch(e){ return structuredClone(seed); }
+    }
+    function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); }
+
+    // —— عناصر الواجهة ——
+    const grid = document.getElementById('grid');
+    const stats = document.getElementById('stats');
+    const q = document.getElementById('q');
+    const typeSel = document.getElementById('type');
+    const sortSel = document.getElementById('sort');
+    const addCompanyBtn = document.getElementById('addCompanyBtn');
+    const editToggle = document.getElementById('editToggle');
+    const adminPanel = document.getElementById('adminPanel');
+    const companyForm = document.getElementById('companyForm');
+    const exportBtn = document.getElementById('exportBtn');
+    const importFile = document.getElementById('importFile');
+
+    // —— مودال ——
+    const companyModal = document.getElementById('companyModal');
+    const closeModal = document.getElementById('closeModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMeta = document.getElementById('modalMeta');
+    const modalAbout = document.getElementById('modalAbout');
+    const modalIssues = document.getElementById('modalIssues');
+    const modalNews = document.getElementById('modalNews');
+    const claimsTable = document.getElementById('claimsTable');
+    const claimsChart = document.getElementById('claimsChart');
+
+    // —— فلترة وترتيب ——
+    function computeDerived(e){
+      const maxClaim = e.claims.reduce((m,c)=> Math.max(m, Number(c.amount)||0), 0);
+      const latestNewsDate = e.claims.reduce((d,c)=> c.date && c.date>d? c.date:d, '');
+      return { maxClaim, latestNewsDate };
+    }
+
+    function filtered(){
+      const term = state.query.trim().toLowerCase();
+      let arr = state.data.entities.filter(e=>{
+        const matchType = state.type==='all' || e.type===state.type;
+        const matchTerm = !term || e.name.toLowerCase().includes(term) || (e.about||'').toLowerCase().includes(term);
+        return matchType && matchTerm;
+      }).map(e=> ({...e, _d: computeDerived(e)}));
+
+      if(state.sort==='name') arr.sort((a,b)=> a.name.localeCompare(b.name,'ar'));
+      if(state.sort==='maxClaim') arr.sort((a,b)=> (b._d.maxClaim||0) - (a._d.maxClaim||0));
+      if(state.sort==='recentNews') arr.sort((a,b)=> (b._d.latestNewsDate||'') > (a._d.latestNewsDate||'')?1:-1);
+
+      return arr;
+    }
+
+    function renderStats(){
+      const list = state.data.entities;
+      const insurers = list.filter(e=>e.type==='insurer').length;
+      const brokers = list.filter(e=>e.type==='broker').length;
+      const totalClaims = list.reduce((s,e)=> s + e.claims.length, 0);
+      stats.innerHTML = `
+        <span class="chip ok">شركات: ${insurers}</span>
+        <span class="chip ok">وسطاء: ${brokers}</span>
+        <span class="chip warn">أخبار/تعويضات موثّقة: ${totalClaims}</span>
+        <span class="chip">الإجمالي: ${list.length}</span>
+      `;
+    }
+
+    function render(){
+      renderStats();
+      const arr = filtered();
+      grid.innerHTML = arr.map(e=>{
+        const d = e._d;
+        return `
+          <div class="card">
+            <div class="row">
+              <div class="company-logo">${e.name.slice(0,2)}</div>
+              <div>
+                <div style="font-weight:800">${e.name}</div>
+                <div class="muted" style="font-size:12px">${e.type==='insurer'?'شركة تأمين':'شركة وساطة'} • تأسست ${e.founded||'—'}</div>
+              </div>
+              <div class="spacer"></div>
+              ${d.maxClaim? `<span class="pill">أكبر تعويض: <b>${d.maxClaim}</b></span>`:''}
+            </div>
+            <div class="muted" style="min-height:40px">${(e.about||'').slice(0,160)}</div>
+            <div class="row">
+              ${e.website? `<a class="tag" href="${e.website}" target="_blank">الموقع الرسمي</a>`:''}
+              <span class="tag">${e.claims.length} تعويض</span>
+              <span class="tag">${(e.news||[]).length} خبر</span>
+              ${e.issues? `<span class="tag" title="${e.issues}">ملاحظات تعويضات</span>`:''}
+              <div class="spacer"></div>
+              <button class="btn" onclick='openCompany("${e.id}")'>عرض التفاصيل</button>
+              ${editToggle.checked? `<button class="btn secondary" onclick='editEntity("${e.id}")'>تعديل</button>`:''}
+              ${editToggle.checked? `<button class="btn secondary" onclick='removeEntity("${e.id}")'>حذف</button>`:''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // —— فتح الشركة ——
+    function openCompany(id){
+      const e = state.data.entities.find(x=>x.id===id); if(!e) return;
+      modalTitle.textContent = e.name;
+      modalMeta.textContent = `${e.type==='insurer'?'شركة تأمين':'شركة وساطة'} • تأسست ${e.founded||'—'}${e.website? ' • الموقع: '+e.website:''}`;
+      modalAbout.innerHTML = `<h3>ℹ️ نبذة</h3><div>${(e.about||'—')}</div>`;
+      modalIssues.innerHTML = e.issues? `<h3>⚠️ ملاحظات التعويضات</h3><div>${e.issues}</div>`: '';
+
+      // أخبار
+      modalNews.innerHTML = (e.news&&e.news.length)? e.news.map(u=>`<div class="row"><span>•</span><a class="link" href="${u}" target="_blank">رابط خبر</a></div>`).join(''): '<span class="muted">لا توجد روابط أخبار مضافة.</span>';
+
+      // تعويضات
+      const max = e.claims.reduce((m,c)=> Math.max(m, Number(c.amount)||0), 0);
+      const rows = e.claims.map(c=>{
+        const isMax = (Number(c.amount)||0)===max && max>0;
+        return `<tr>
+          <td style="width:22%"><b>${isMax? '<b>⭐':''}${c.amount}${isMax? '</b>':''} ${c.currency||''}</b></td>
+          <td style="width:18%">${c.date||''}</td>
+          <td>${c.title||''}</td>
+          <td style="width:20%">${c.url? `<a href="${c.url}" target="_blank">مصدر الخبر</a>`:''}</td>
+        </tr>`;
+      }).join('');
+      claimsTable.innerHTML = `<thead><tr><th>المبلغ</th><th>التاريخ</th><th>البيان</th><th>الرابط</th></tr></thead><tbody>${rows||''}</tbody>`;
+
+      // رسم بياني بسيط
+      drawChart(e.claims);
+
+      companyModal.showModal();
+    }
+    closeModal.onclick = ()=> companyModal.close();
+
+    function drawChart(claims){
+      const ctx = claimsChart.getContext('2d');
+      ctx.clearRect(0,0,claimsChart.width,claimsChart.height);
+      const w = claimsChart.clientWidth, h = claimsChart.clientHeight;
+      const pad = 24; const innerW = w - pad*2; const innerH = h - pad*2;
+      // تحويل المبالغ لأرقام
+      const data = claims.map(c=> ({x: new Date(c.date||Date.now()).getTime(), y: Number(c.amount)||0})).sort((a,b)=>a.x-b.x);
+      if(!data.length){ ctx.fillStyle='#9aa8b4'; ctx.fillText('لا توجد بيانات كافية', pad, pad+12); return; }
+      const minX = data[0].x, maxX = data[data.length-1].x;
+      const maxY = Math.max(...data.map(d=>d.y));
+      const scaleX = v=> pad + ( (v-minX)/(maxX-minX || 1) ) * innerW;
+      const scaleY = v=> h - pad - (v/(maxY||1))*innerH;
+      // محاور
+      ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(pad,h-pad); ctx.lineTo(w-pad,h-pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,h-pad); ctx.stroke();
+      // خط
+      ctx.strokeStyle='rgba(34,211,238,.9)'; ctx.lineWidth=2; ctx.beginPath();
+      data.forEach((d,i)=>{ const X=scaleX(d.x), Y=scaleY(d.y); if(i===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }); ctx.stroke();
+      // نقاط
+      ctx.fillStyle='rgba(14,165,233,1)';
+      data.forEach(d=>{ const X=scaleX(d.x), Y=scaleY(d.y); ctx.beginPath(); ctx.arc(X,Y,3,0,Math.PI*2); ctx.fill(); });
+    }
+
+    // —— أحداث ——
+    q.addEventListener('input', e=>{ state.query = e.target.value; render(); });
+    typeSel.addEventListener('change', e=>{ state.type = e.target.value; render(); });
+    sortSel.addEventListener('change', e=>{ state.sort = e.target.value; render(); });
+    addCompanyBtn.addEventListener('click', ()=>{ if(!editToggle.checked){ alert('فعّل وضع التحرير أولًا.'); return;} resetForm(); adminPanel.scrollIntoView({behavior:'smooth'}); });
+    editToggle.addEventListener('change', ()=>{ adminPanel.classList.toggle('active', editToggle.checked); render(); });
+
+    exportBtn.addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify(state.data,null,2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='insurance-data.json'; a.click();
+    });
+    importFile.addEventListener('change', (ev)=>{
+      const f = ev.target.files?.[0]; if(!f) return;
+      const r = new FileReader(); r.onload = ()=>{ try{ state.data = JSON.parse(r.result); saveData(); render(); alert('تم الاستيراد بنجاح.'); }catch(e){ alert('ملف غير صالح'); } };
+      r.readAsText(f);
+    });
+
+    companyForm.addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const fd = new FormData(companyForm);
+      const obj = Object.fromEntries(fd.entries());
+      let entity = null;
+      if(obj.id){ entity = state.data.entities.find(e=>e.id===obj.id); }
+      const clean = {
+        id: obj.id || crypto.randomUUID(),
+        name: (obj.name||'').trim(),
+        type: obj.type||'insurer',
+        founded: Number(obj.founded)||'',
+        website: (obj.website||'').trim(),
+        about: (obj.about||'').trim(),
+        issues: (obj.issues||'').trim(),
+        news: (obj.news||'').split('\n').map(x=>x.trim()).filter(Boolean),
+        claims: (obj.claims||'').split('\n').map(line=>{
+          const [amount,currency,date,title,url] = line.split('|').map(x=> (x||'').trim());
+          if(!amount) return null; return { amount, currency, date, title, url };
+        }).filter(Boolean)
+      };
+      if(entity){ Object.assign(entity, clean); }
+      else{ state.data.entities.push(clean); }
+      saveData(); render(); companyForm.reset(); alert('تم الحفظ');
+    });
+
+    function editEntity(id){
+      const e = state.data.entities.find(x=>x.id===id); if(!e) return;
+      adminPanel.classList.add('active'); editToggle.checked = true;
+      companyForm.elements['id'].value = e.id;
+      companyForm.elements['name'].value = e.name||'';
+      companyForm.elements['type'].value = e.type||'insurer';
+      companyForm.elements['founded'].value = e.founded||'';
+      companyForm.elements['website'].value = e.website||'';
+      companyForm.elements['about'].value = e.about||'';
+      companyForm.elements['issues'].value = e.issues||'';
+      companyForm.elements['news'].value = (e.news||[]).join('\n');
+      companyForm.elements['claims'].value = (e.claims||[]).map(c=> `${c.amount||''}|${c.currency||''}|${c.date||''}|${c.title||''}|${c.url||''}`).join('\n');
+      adminPanel.scrollIntoView({behavior:'smooth'});
+    }
+    function removeEntity(id){
+      if(!confirm('تأكيد حذف الجهة؟')) return;
+      state.data.entities = state.data.entities.filter(e=>e.id!==id); saveData(); render();
+    }
+    function resetForm(){ companyForm.reset(); companyForm.elements['id'].value=''; }
+
+    // —— بدء ——
+    render();
+  </script>
+</body>
+</html>
